@@ -1,31 +1,31 @@
-"""One Sentence: The Text Message You Wish You Had Sent.
+"""Emit one unsent text, exactly as it would sit in a drafts folder."""
 
-Writes the single unsent text message to /output/entry.txt.
-The line went through a few drafts: an early version ended with
-"drink the second one cold", which felt anonymous; "drinking yours
-cold" made it a message to one particular person, and "every
-morning" turned a single slip into a habit that never broke.
-"""
+from os import makedirs
+from pathlib import Path
 
-import os
-
-MESSAGE = (
-    "I still make two cups of tea every morning and end up drinking "
-    "yours cold, so yeah, I miss you more than I ever said."
+UNSENT = (
+    "hey, I drove past your mom's house Sunday and slowed down "
+    "like an idiot hoping you'd be on the porch, even though "
+    "you moved out two years ago — so yeah, I still do that."
 )
 
 
-def main() -> None:
+def emit() -> Path:
+    target_dir = Path("/output")
     try:
-        os.makedirs("/output", exist_ok=True)
-        path = "/output/entry.txt"
+        makedirs(target_dir, exist_ok=True)
+        probe = target_dir / ".writable"
+        probe.touch()
+        probe.unlink()
     except OSError:
-        os.makedirs("output", exist_ok=True)
-        path = os.path.join("output", "entry.txt")
-    with open(path, "w", encoding="utf-8") as fh:
-        fh.write(MESSAGE + "\n")
-    print(MESSAGE)
+        target_dir = Path("output")
+        makedirs(target_dir, exist_ok=True)
+    destination = target_dir / "entry.txt"
+    destination.write_text(UNSENT + "\n", encoding="utf-8")
+    return destination
 
 
 if __name__ == "__main__":
-    main()
+    emit()
+    print(UNSENT)
+    print(f"chars={len(UNSENT)}")
